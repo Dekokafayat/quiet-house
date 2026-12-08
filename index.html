@@ -198,6 +198,25 @@ main>.screen.r-growth{background:linear-gradient(var(--white),var(--mist))}
 .reel button{width:100%;min-height:70px;padding:6px 4px;background:var(--blue);color:var(--navy-deep);border-radius:4px;font:600 .98rem/1.1 var(--serif);overflow-wrap:break-word}
 .reel button[aria-pressed="true"]{background:var(--gold-light);box-shadow:0 0 12px rgba(236,202,122,.8)}
 
+.bookinfo{display:flex;flex-direction:column;align-items:center;gap:6px}
+.bookinfo:empty{display:none}
+.bookinfo img{width:130px;height:auto;border-radius:3px 8px 8px 3px;box-shadow:0 10px 22px -8px rgba(37,52,83,.7)}
+.bookinfo small{font-size:.85rem}
+.bookinfo a{color:var(--navy);display:inline-block;padding:10px}
+.btn[aria-pressed="true"].keep{background:var(--gold-light);border-color:var(--navy)}
+.saved{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:10px}
+.saved li{display:flex;gap:8px;align-items:stretch}
+.saved .open_{flex:1;min-width:0;text-align:left;padding:10px 14px;background:var(--mist);border-radius:12px}
+.saved b{display:block;font:600 1.3rem/1.15 var(--serif)}
+.saved .drop_{padding:8px 12px;text-decoration:underline;text-underline-offset:4px}
+
+.tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.caption .tray .btn{min-width:0;flex-direction:column;border-radius:16px;padding:6px 2px;font-size:.85rem;line-height:1.2}
+.tray .btn span:first-child{font-size:1.7rem;line-height:1.2}
+.treat{background:var(--mist);border-radius:30px;padding:10px 18px;text-align:center}
+.trailer iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:var(--navy-deep)}
+.trailer{text-align:center}
+
 @media (prefers-reduced-motion:reduce){.mote,.streak,.puff,.flick{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -279,12 +298,49 @@ function playSound(k){
   }catch(e){}
 }
 
+/* ---- Saved for later: kept in this visitor's own browser ---- */
+const keyOf=t=>t.kind+"|"+t.title+"|"+t.by;
+let saved=[];
+try{const v=JSON.parse(localStorage.getItem("qh-saved")); if(Array.isArray(v)) saved=v;}catch(e){}
+const savedList=()=>saved.map(k=>ALL.findIndex(t=>keyOf(t)===k)).filter(i=>i>=0);
+const isSaved=i=>saved.includes(keyOf(ALL[i]));
+function toggleSave(i){
+  const k=keyOf(ALL[i]);
+  saved=saved.includes(k)?saved.filter(x=>x!==k):[k,...saved];
+  try{localStorage.setItem("qh-saved",JSON.stringify(saved));}catch(e){}
+}
+const savedLabel=()=>"Saved ("+savedList().length+")";
+const saveLabel=i=>isSaved(i)?"Saved ✓ (tap to remove)":(ALL[i].kind==="book"?"Save to read later":"Save to watch later");
+
+/* ---- Real cover, page count and year, from the free Open Library catalogue ---- */
+const found={};
+const plain=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").split(":")[0].replace(/[^a-z0-9 ]/g,"").replace(/^(the|a|an) /,"").trim();
+async function lookUp(t){
+  const k=keyOf(t); if(k in found) return found[k];
+  const url="https://openlibrary.org/search.json?limit=8&fields=key,title,author_name,cover_i,number_of_pages_median,first_publish_year&title="+encodeURIComponent(t.title.split(":")[0])+"&author="+encodeURIComponent(t.by.split(/ & | and |, /)[0]);
+  const res=await fetch(url); if(!res.ok) throw new Error(res.status);
+  const docs=(await res.json()).docs||[];
+  /* only accept an exact title match, so nobody gets the wrong cover */
+  const same=docs.filter(d=>plain(d.title||"")===plain(t.title));
+  return found[k]=same.find(d=>d.cover_i)||same[0]||null;
+}
+async function showDetails(i){
+  const box=app.querySelector(".bookinfo"); if(!box) return;
+  let d; try{d=await lookUp(ALL[i]);}catch(e){return;}
+  if(!d||!box.isConnected) return;
+  const facts=[d.number_of_pages_median?"About "+ +d.number_of_pages_median+" pages":"",d.first_publish_year?"First published "+ +d.first_publish_year:""].filter(Boolean).join(" · ");
+  if(!facts&&!d.cover_i) return;
+  box.innerHTML=(d.cover_i?`<img src="https://covers.openlibrary.org/b/id/${+d.cover_i}-M.jpg" alt="Cover of ${esc(ALL[i].title)}">`:"")
+    +(facts?`<p>${facts}</p>`:"")
+    +(/^\/works\/\w+$/.test(d.key)?`<small><a target="_blank" rel="noopener" href="https://openlibrary.org${d.key}">Details from Open Library</a></small>`:"");
+}
+
 /* ---- Screens ---- */
 const app=document.getElementById("app");
 let trail=[{v:"door"}], bag=[];
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
 const btn=(label,act,arg="",cls="btn")=>`<button type="button" class="${cls}" data-act="${act}" data-arg="${esc(String(arg))}">${label}</button>`;
-const bar=()=>`<nav aria-label="House">${btn("← Back","back","","")}${btn("Lobby","lobby","","")}</nav>`;
+const bar=()=>`<nav aria-label="House">${btn("← Back","back","","")}${btn(savedLabel(),"saved","","savedlink")}${btn("Lobby","lobby","","")}</nav>`;
 const place=k=>k==="book"?"The Library":"The Cinema";
 
 const top_=(back=true)=>`<nav class="topbar" aria-label="House">${back?btn("← Back","back","",""):"<span></span>"}${btn("Lobby","lobby","","")}</nav>`;
@@ -297,6 +353,32 @@ const HOSTS={
   ada:{name:"Ada",hello:"Come, sit. What are we in the mood for?",ask:"And how do you want to feel after?"},
   tunde:{name:"Tunde",hello:"No rush. Tell me when you're ready.",ask:"What feeling should it leave you with?"}
 };
+/* Refreshments at the desk (pretend ones, sadly): [emoji, name, what the host says] */
+const SNACKS={
+  popcorn:["🍿","Popcorn","Popcorn, coming up. Try not to finish it before the story starts."],
+  chinchin:["🍪","Chin chin","A bowl of chin chin. Crunch quietly."],
+  chocolate:["🍫","Chocolate","Chocolate. No need to share."],
+  zobo:["🍹","Zobo","One cold zobo, extra ginger."],
+  tea:["🍵","Hot tea","Tea it is. Give it a minute to cool."],
+  water:["💧","Water","Water. Very sensible of you."]
+};
+let treat=null;
+const treatNote=()=>treat?`<p class="treat">${SNACKS[treat.snack][0]} Your ${SNACKS[treat.snack][1].toLowerCase()} from ${HOSTS[treat.host].name} is right beside you.</p>`:"";
+
+/* Trailers that play on the slip (YouTube video ids). Other films get a search link. */
+const TRAILERS={
+ "Half of a Yellow Sun":"_gv6DCC-UN8","Lionheart":"XLHR9wNzNB0","The Boy Who Harnessed the Wind":"D1yaavmjEyc",
+ "King of Boys":"keN5Oq_rm28","Anikulapo":"EYTdlhwDXtI","Past Lives":"Q9i-aQL8vS8","Rye Lane":"bI9LtNLgij0",
+ "Pride & Prejudice":"Ur_DIHs92NM","Knives Out":"qGqiHJTsRkQ","Glass Onion":"ob1SIJJzUC8","Queen of Katwe":"z4l3-_yub5A",
+ "Soul":"6-8k-o_ofDw","Hidden Figures":"gq_5KDHYEQ8","The Pursuit of Happyness":"DMOBlEcRuw8"
+};
+function trailer(t){
+  if(t.kind!=="film") return "";
+  const id=TRAILERS[t.title];
+  return `<div class="stack trailer">${id
+    ?`<button type="button" class="btn solid" data-act="trailer" data-arg="${id}">▶ Play the trailer</button><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${id}">Trailer not playing? Open YouTube</a>`
+    :`<a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(t.title+" "+t.by+" official trailer")}">Find the trailer on YouTube</a>`}</div>`;
+}
 const face=k=>`<img class="face" src="face-${k}.jpg" alt="">`;
 const SCENES={
  door:()=>({img:"door",
@@ -306,7 +388,7 @@ const SCENES={
    spots:hot(4,15,28,58,"Library","room-list","book","14% 52%")
         +hot(68,15,28,58,"Cinema","room-list","film","86% 52%")
         +hot(35,29,30,33,"Front Desk","desk","","50% 50%"),
-   over:cap("The Lobby","Left for books, right for films, straight on for help choosing.")}),
+   over:cap("The Lobby","Left for books, right for films, straight on for help choosing.",savedList().length?btn("My saved shelf ("+savedList().length+")","saved"):"")}),
  rooms:({kind})=>kind==="book"
    ?{img:"library",
      spots:[[14,15.4],[31.3,15.4],[48.6,15.4],[65.9,13.4]].map(([x,w],n)=>hot(x,15.8,w,47.6,ROOMS[n],"room","book|"+ROOMS[n],`${x+w/2}% 38%`,"up")).join("")
@@ -316,9 +398,12 @@ const SCENES={
      spots:[[26.5,22.3],[50.5,22.3],[26.5,32.4],[50.5,32.4]].map(([x,y],n)=>`<button type="button" class="hot" style="left:${x}%;top:${y}%;width:23%;height:9.4%" data-act="room" data-arg="film|${ROOMS[n]}" data-focus="50% 32%"><span class="sign screenpick">${ROOMS[n]}</span></button>`).join("")
           +hot(30,45,40,7,"Opening soon","soon","","50% 48%"),
      over:top_()+cap("The Cinema","Tonight's programme is on the screen.")},
- desk:({host})=>host
+ desk:({host,snack})=>host&&!snack
    ?{img:host,spots:"",
-     over:top_()+cap("Book or film tonight?",`${HOSTS[host].name}: “${HOSTS[host].hello}”`,`<div class="row">${btn("A book","medium","book")}${btn("A film","medium","film")}</div>`)}
+     over:top_()+cap("Can I get you anything first?",`${HOSTS[host].name}: “Make yourself comfortable.”`,`<div class="tray">${Object.entries(SNACKS).map(([k,v])=>btn(`<span aria-hidden="true">${v[0]}</span><span>${v[1]}</span>`,"snack",k)).join("")}</div>${btn("Nothing, thank you","snack","none")}`)}
+   :host
+   ?{img:host,spots:"",
+     over:top_()+cap("Book or film tonight?",`${HOSTS[host].name}: “${SNACKS[snack]?SNACKS[snack][2]:HOSTS[host].hello}”`,`<div class="row">${btn("A book","medium","book")}${btn("A film","medium","film")}</div>`)}
    :{img:"desk",spots:"",
      over:top_()+cap("Who would you like to look after you?","",`<div class="row">${Object.entries(HOSTS).map(([k,v])=>btn(face(k)+"<span>"+v.name+"</span>","host",k,"btn hostpick")).join("")}</div>`)}
 };
@@ -401,11 +486,18 @@ const VIEWS={
    <h2 tabindex="-1">${host?HOSTS[host].ask:"What feeling do you want to be left with?"}</h2><p class="soft">I want to…</p>
    <div class="chips">${order.slice(at,at+4).map(i=>btn(esc(ALL[i].feel),"pick",i)).join("")}</div>
    ${btn("Show other feelings","more")}</section>`,
+ saved:()=>{const l=savedList();return `<section class="screen center">${bar()}
+   <h2 tabindex="-1">Your saved shelf</h2>
+   ${l.length?`<ul class="saved">${l.map(i=>{const t=ALL[i];return `<li><button type="button" class="open_" data-act="pick" data-arg="${i}"><b>${esc(t.title)}</b><span>${t.kind==="book"?"Book":"Film"} · ${esc(t.by)}</span></button><button type="button" class="drop_" data-act="unsave" data-arg="${i}" aria-label="Remove ${esc(t.title)}">Remove</button></li>`}).join("")}</ul>`:`<p>Nothing here yet. Save a book or film and it will wait for you.</p>`}
+   <p class="soft">Saved on this device and browser only. No sign-up needed.</p>
+   ${btn("Back to the lobby","lobby")}</section>`},
  slip:({i})=>{const t=ALL[i];return `<section class="screen center">${bar()}
    <article class="slip"><p class="club">Dear Introvert Club · Tonight's ${t.kind}</p>
      <h2 tabindex="-1">${esc(t.title)}</h2><p>${t.kind==="book"?"Written":"Directed"} by ${esc(t.by)}</p>
-     <p class="feel">I want to ${esc(t.feel)}</p><p>${esc(t.why)}</p></article>
-   <div class="stack">${btn("Choose your spot","spot","","btn solid")}
+     ${t.kind==="book"?'<div class="bookinfo" aria-live="polite"></div>':""}<p class="feel">I want to ${esc(t.feel)}</p><p>${esc(t.why)}</p></article>
+   ${treatNote()}${trailer(t)}
+   <div class="stack"><button type="button" class="btn keep" data-act="save" data-arg="${i}" aria-pressed="${isSaved(i)}">${saveLabel(i)}</button>
+     ${btn("Choose your spot","spot","","btn solid")}
      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(t.title+" "+t.by+" "+(t.kind==="book"?"book":"film"))}">Find it</a>
      ${btn("Show me another","another",i)}
      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent((t.kind==="book"?"books":"films")+" like "+t.title+" "+t.by)}">More like this, beyond the house</a>
@@ -422,7 +514,7 @@ const VIEWS={
  spot:({i,k})=>`<section class="screen center">${bar()}
    <h2 tabindex="-1">Your spot</h2><p class="soft">Where will you ${ALL[i].kind==="book"?"read":"watch"} <em>${esc(ALL[i].title)}</em>?</p>
    <div class="spots">${Object.entries(SPOTS).map(([key,s])=>`<button type="button" class="btn" data-act="scene" data-arg="${key}" aria-pressed="${key===k}">${s.name}</button>`).join("")}</div>
-   ${k?`<div class="scene">${scene(k)}</div><p>${SPOTS[k].line}</p>
+   ${k?`<div class="scene">${scene(k)}</div><p>${SPOTS[k].line}</p>${treatNote()}
      <button type="button" class="btn" data-act="sound" aria-pressed="${soundOn}">Soft sound: ${soundOn?"on":"off"}</button>
      ${btn("I'm settled","end","","btn solid")}`:`<p class="soft">Pick one and settle in.</p>`}</section>`,
  end:()=>`<section class="screen center">${bar()}
@@ -458,13 +550,14 @@ function render(focus,arrive){
     over.innerHTML=c.over+`<div id="toast" role="status"></div>`;
     stage.classList.remove("dim"); app.innerHTML=""; app.hidden=true;
   } else {
-    const img=s.v==="feel"?(s.host||"desk"):s.v==="end"?"corridor":(s.kind||ALL[s.i].kind)==="book"?"library":"cinema";
+    const img=s.v==="saved"?"library":s.v==="feel"?(s.host||"desk"):s.v==="end"?"corridor":(s.kind||ALL[s.i].kind)==="book"?"library":"cinema";
     camera.innerHTML=`<img src="${img}.jpg" alt="">`; over.innerHTML="";
     stage.classList.add("dim"); app.hidden=false; app.innerHTML=VIEWS[s.v](s);
   }
   if(arrive&&!calm()&&scene_) camera.animate([{transform:"scale(1.16)",opacity:0},{transform:"scale(1.09) translateY(5px)",opacity:1,offset:.35},{transform:"scale(1.04) translateY(-2px)",offset:.7},{transform:"scale(1)",opacity:1}],{duration:1500,easing:"ease-out"});
   window.scrollTo(0,0);
   if(s.v==="room") startShow();
+  if(s.v==="slip") showDetails(s.i);
   if(focus){const t=(scene_?over:app).querySelector("h2"); if(t) t.focus({preventScroll:true});}
 }
 function go(state){ stopSound(); trail.push(state); render(true,true); }
@@ -525,6 +618,10 @@ function act_(act,arg,el,s){
   else if(act==="frame"){ stopShow(); s.sel=+arg; showOnScreen(+arg); app.querySelector(".house").scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"}); }
   else if(act==="surprise"){ const [kind,room]=arg.split("|"), l=inRoom(kind,room); bag=[]; go({v:"slip",i:l[Math.random()*l.length|0].i}); }
   else if(act==="host") go({v:"desk",host:arg});
+  else if(act==="snack"){ s.snack=arg; treat=SNACKS[arg]?{snack:arg,host:s.host}:null; render(true); }
+  else if(act==="trailer"){
+    el.outerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${arg}?autoplay=1&rel=0" title="Trailer" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  }
   else if(act==="medium") go({v:"feel",host:s.host,kind:arg,at:0,order:shuffle(ALL.map((t,i)=>t.kind===arg?i:-1).filter(i=>i>=0)).filter((i,n,a)=>a.findIndex(j=>ALL[j].feel.toLowerCase()===ALL[i].feel.toLowerCase())===n)});
   else if(act==="more"){ s.at=s.at+4>=s.order.length?0:s.at+4; render(false); app.querySelector('[data-act="more"]').focus({preventScroll:true}); }
   else if(act==="pick"){ bag=[]; go({v:"slip",i:+arg}); }
@@ -539,6 +636,9 @@ function act_(act,arg,el,s){
   else if(act==="scene"){ s.k=arg; render(false); playSound(arg); app.querySelector(`[data-arg="${arg}"]`).focus({preventScroll:true}); app.querySelector(".scene").scrollIntoView({behavior:calm()?"auto":"smooth",block:"center"}); }
   else if(act==="sound"){ soundOn=!soundOn; el.setAttribute("aria-pressed",soundOn); el.textContent="Soft sound: "+(soundOn?"on":"off"); playSound(s.k); }
   else if(act==="end") go({v:"end"});
+  else if(act==="saved"){ if(s.v!=="saved") go({v:"saved"}); }
+  else if(act==="save"){ toggleSave(+arg); el.setAttribute("aria-pressed",isSaved(+arg)); el.textContent=saveLabel(+arg); app.querySelector(".savedlink").textContent=savedLabel(); }
+  else if(act==="unsave"){ toggleSave(+arg); render(true); }
   else if(act==="join") document.getElementById("joinNote").textContent="That link is coming soon.";
 }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!e.target.matches("input,textarea")){const b=document.querySelector('[data-act="back"]'); if(b) b.click();} });
