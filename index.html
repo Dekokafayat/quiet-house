@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Walk into The Quiet House, home of the Dear Introvert Club, and pick tonight's book or film: African stories, romance, mystery and self-growth.">
+<link rel="canonical" href="https://dekokafayat.github.io/quiet-house/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Quiet House">
+<meta property="og:description" content="Walk into The Quiet House, home of the Dear Introvert Club, and pick tonight's book or film: African stories, romance, mystery and self-growth.">
+<meta property="og:url" content="https://dekokafayat.github.io/quiet-house/">
+<meta property="og:image" content="https://dekokafayat.github.io/quiet-house/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="face-ada.jpg">
+<style>:root{color-scheme:light;box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>The Quiet House | Dear Introvert Club book and film picker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Karla:wght@400;500;700&display=swap">
+<style>
+/* Layout: one small room on screen at a time, a single narrow column */
+:root{
+  color-scheme:light;
+  --white:#ffffff; --blue:#d0e1f9; --navy:#253453; --navy-deep:#1b2740; --mist:#eef4fd;
+  --gold:#c9a24a; --gold-light:#ecca7a; --ink-soft:#46567a;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:Karla,system-ui,sans-serif;
+}
+body{background:var(--navy-deep);color:var(--navy);font-family:var(--sans);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+main{position:relative;z-index:2;max-width:480px;margin:0 auto;padding-block:16px 40px}
+main>.screen{background:var(--white);border-radius:24px;padding:14px 16px 28px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:2.7rem} h2{font-size:2.2rem} h3{font-size:1.5rem}
+p{margin:0}
+button,.btn{font:inherit;color:inherit;cursor:pointer;min-height:52px;border:0;background:none}
+:focus-visible{outline:3px solid var(--navy);outline-offset:3px;box-shadow:0 0 0 7px var(--gold-light)}
+h2:focus{outline:none;box-shadow:none}
+.screen{display:flex;flex-direction:column;gap:20px;animation:arrive .9s ease both}
+@keyframes arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.center{text-align:center;align-items:center}
+.soft{color:var(--ink-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:12px 24px;border-radius:40px;border:1.5px solid var(--navy);font-weight:700;transition:background .4s,color .4s}
+.btn:hover{background:var(--blue)}
+.btn.solid{background:var(--navy);color:var(--white)} .btn.solid:hover{background:var(--navy-deep)}
+.stack{display:flex;flex-direction:column;gap:12px;width:100%}
+nav{display:flex;align-self:stretch;justify-content:space-between;gap:12px;min-height:52px}
+nav button{padding:8px 4px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--gold)}
+svg{display:block;max-width:100%}
+
+/* The house: painted scenes you walk through */
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--navy-deep)}
+#frame{--w:min(100vw,calc(100dvh * .5625));position:relative;width:var(--w);height:calc(var(--w) / .5625);overflow:hidden;flex:none}
+#camera{position:absolute;inset:0}
+#camera>img{width:100%;height:100%;object-fit:cover;display:block}
+#stage.dim #camera{filter:blur(5px) brightness(.5);transform:scale(1.04)}
+.hot{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;min-height:44px;border-radius:12px;border:1.5px solid transparent;transition:background .5s,border-color .5s}
+.hot:hover{background:rgba(236,202,122,.16);border-color:var(--gold-light)}
+.sign{background:rgba(27,39,64,.9);color:var(--white);border:1px solid var(--gold-light);border-radius:30px;padding:8px 13px;font:600 1.08rem/1.1 var(--serif);white-space:nowrap;animation:glowsign 3s ease-in-out infinite alternate}
+@keyframes glowsign{from{box-shadow:0 0 3px rgba(236,202,122,.3)}to{box-shadow:0 0 16px rgba(236,202,122,.8)}}
+.up .sign{writing-mode:vertical-rl;transform:rotate(180deg);padding:14px 8px}
+.screenpick{white-space:normal;text-align:center;border-radius:10px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:4px;animation:none}
+.caption{position:absolute;left:0;right:0;bottom:0;padding:56px 16px 18px;color:var(--white);text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;background:linear-gradient(transparent,rgba(15,23,41,.92) 55%);pointer-events:none}
+.caption>*{pointer-events:auto}
+.caption h2{font-size:clamp(1.5rem,7vw,2.1rem)}
+.caption .btn{background:var(--white);color:var(--navy);border-color:var(--gold-light);min-width:130px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between}
+.topbar button{background:rgba(27,39,64,.85);color:var(--white);border-radius:30px;padding:8px 16px;min-height:44px}
+#stage :focus-visible{outline-color:var(--white)}
+#stage h2:focus{outline:none;box-shadow:none}
+#toast{position:absolute;left:16px;right:16px;top:64px;text-align:center;pointer-events:none}
+#toast span{display:inline-block;background:var(--white);color:var(--navy);border-radius:30px;padding:8px 16px}
+#toast:empty{display:none}
+
+/* The front door really swings */
+.doorbox{position:absolute;left:30.4%;top:23.5%;width:38.8%;height:45.8%;perspective:900px}
+.inside{position:absolute;inset:0;background:url(corridor.jpg) center/cover}
+.inside::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 40px 8px rgba(236,202,122,.65)}
+.leaf{position:absolute;inset:0;background:url(door.jpg) no-repeat;background-size:257.73% 218.34%;background-position:49.67% 43.36%;transform-origin:left center;transition:transform 1.3s cubic-bezier(.6,0,.3,1),filter 1.3s}
+.open .leaf{transform:rotateY(-82deg);filter:brightness(.65)}
+.knock{position:absolute;left:22%;top:20%;width:56%;height:54%}
+.knock:hover{background:none;border-color:transparent}
+nav.topbar button{text-decoration:none}
+
+/* Titles panels */
+.banner{height:150px;border-radius:16px;background-repeat:no-repeat}
+
+/* Books lie in a stack, films are tickets */
+.titles{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.titles button{width:100%;text-align:left;padding:14px 18px;display:block;transition:transform .5s,filter .4s}
+.titles button:hover{transform:translateX(6px)}
+.titles b{display:block;font:600 1.4rem/1.15 var(--serif)}
+.titles small{font-size:.92rem}
+.book button{background:var(--blue);border-radius:4px 12px 12px 4px;border-left:14px solid var(--navy);box-shadow:inset 3px 0 0 var(--gold)}
+.book li:nth-child(even) button{background:var(--mist);width:95%;margin-left:5%}
+.film button{background:var(--blue);padding-inline:26px;-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.film button:focus-visible{-webkit-mask:none;mask:none}
+
+/* Each room's personality */
+.r-african h2{border-bottom:6px double var(--navy);padding-bottom:10px}
+.r-romance h2{font-style:italic;font-weight:500;text-align:center}
+.r-mystery{background:var(--navy);color:var(--white);padding:20px 16px;border-radius:24px}
+.r-mystery .soft{color:var(--blue)}
+.r-mystery .titles button{color:var(--navy)}
+.r-mystery :focus-visible{outline-color:var(--white)}
+main>.screen.r-mystery{background:var(--navy)}
+main>.screen.r-growth{background:linear-gradient(var(--white),var(--mist))}
+.r-growth{background:linear-gradient(var(--white),var(--mist));border-radius:24px}
+
+/* Front desk */
+.chips{display:flex;flex-direction:column;gap:10px;width:100%}
+.chips .btn{background:var(--mist);border-color:var(--blue);font:italic 500 1.4rem/1.2 var(--serif)}
+.chips .btn:hover{background:var(--blue)}
+
+/* Membership slip */
+.slip{width:100%;background:var(--white);border:1.5px solid var(--navy);outline:6px solid var(--blue);border-radius:6px;padding:22px 22px 24px;margin-block:6px;display:flex;flex-direction:column;gap:14px;text-align:center;box-shadow:0 18px 40px -22px rgba(37,52,83,.55);animation:arrive 1s ease both}
+.slip .club{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid var(--gold);padding-bottom:10px}
+.slip h2{font-size:2.4rem}
+.slip .feel{background:var(--mist);padding:10px;border-radius:6px;font:italic 500 1.35rem/1.25 var(--serif)}
+
+/* Your spot */
+.spots{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.spots .btn{border-radius:14px;padding:10px}
+.spots .btn[aria-pressed="true"]{background:var(--navy);color:var(--white)}
+.scene{width:100%;border-radius:20px;overflow:hidden;background:var(--blue)}
+.scene svg{width:100%}
+.drop{animation:fall 1.5s linear infinite} @keyframes fall{from{transform:translateY(-60px);opacity:0}20%{opacity:1}to{transform:translateY(220px);opacity:.3}}
+.blade{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate} @keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
+.steam{animation:rise 4s ease-in-out infinite} @keyframes rise{from{transform:translateY(14px);opacity:0}45%{opacity:.9}to{transform:translateY(-24px);opacity:0}}
+.glow{animation:glow 5s ease-in-out infinite alternate} @keyframes glow{from{opacity:.65}to{opacity:1}}
+.drift{animation:drift 14s ease-in-out infinite alternate} @keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(24px)}}
+
+/* Living house: lamplight, dust in the air, titles settling onto the shelf */
+.lamp{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,221,140,.55),rgba(255,221,140,0) 68%);mix-blend-mode:screen;animation:flicker 3.6s ease-in-out infinite alternate}
+@keyframes flicker{0%{opacity:.35}45%{opacity:.9}60%{opacity:.6}100%{opacity:1}}
+.mote{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--gold-light);box-shadow:0 0 7px 2px rgba(236,202,122,.7);pointer-events:none;opacity:0;animation:float 9s linear infinite}
+@keyframes float{0%{transform:translate(0,0);opacity:0}25%{opacity:.85}75%{opacity:.6}100%{transform:translate(18px,-110px);opacity:0}}
+#camera>img{animation:breathe 12s ease-in-out infinite alternate}
+#camera:has(.doorbox)>img{animation:none}
+@keyframes breathe{to{transform:scale(1.012)}}
+.titles li{animation:slidein .7s ease both}
+@keyframes slidein{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.slip{animation:stamp .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stamp{from{opacity:0;transform:translateY(-30px) rotate(-5deg) scale(1.12)}to{opacity:1;transform:none}}
+.chips .btn{animation:arrive .7s ease both}
+.chips .btn:nth-child(2){animation-delay:.12s}.chips .btn:nth-child(3){animation-delay:.24s}.chips .btn:nth-child(4){animation-delay:.36s}
+
+.shops,.suggest{text-align:center}
+.suggest{border-top:1px solid var(--gold);padding-top:20px}
+.suggest input,.suggest textarea{font:inherit;color:var(--navy);background:var(--mist);border:1.5px solid var(--ink-soft);border-radius:12px;padding:12px;width:100%;min-height:52px}
+.suggest label{text-align:left;font-weight:700;font-size:.95rem}
+
+.wood{list-style:none;margin:0 -16px -8px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:linear-gradient(90deg,#3d2417,#7a5236 12%,#8b6142 50%,#7a5236 88%,#3d2417);border-block:10px solid #4a2d1c;border-radius:8px}
+.wood li{position:relative;display:flex;align-items:flex-end;padding:22px 8px 18px;box-shadow:inset 0 14px 16px -10px rgba(20,8,2,.65);animation:drop .7s cubic-bezier(.2,1.2,.4,1) both}
+.wood li::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(#e3bd91,#c99a6c 55%,#8a5f3d);box-shadow:0 6px 8px rgba(20,8,2,.45)}
+@keyframes drop{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+.cover{position:relative;z-index:1;width:100%;aspect-ratio:2/3;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:10px 6px 8px 9px;overflow:hidden;border-radius:1px 4px 4px 1px;box-shadow:inset 5px 0 5px -2px rgba(0,0,0,.35),4px 3px 8px rgba(20,8,2,.55);transition:transform .35s}
+.cover:hover{transform:translateY(-8px) rotate(-2deg)}
+.cover b{font:600 clamp(.86rem,3.7vw,1.05rem)/1.08 var(--serif);overflow-wrap:break-word;max-width:100%}
+.cover small{font-size:.64rem;line-height:1.2;letter-spacing:.05em;text-transform:uppercase}
+.cover i{width:26px;height:26px;flex:none;border:1.5px solid var(--gold);transform:rotate(45deg)}
+.c0{background:var(--navy);color:#fff}
+.c1{background:var(--blue);color:var(--navy)} .c1 i{border-radius:50%}
+.c2{background:#fff;color:var(--navy)} .c2 i{width:34px;height:3px;transform:none}
+.c3{background:#6e2f3c;color:#fff} .c3 i{border-radius:50% 50% 0 50%}
+.c4{background:#2f5148;color:#fff} .c4 i{border-radius:50% 0}
+.c5{background:var(--gold-light);color:var(--navy-deep)} .c5 i{border-color:var(--navy);border-radius:50%}
+
+.scene{position:relative;aspect-ratio:900/1115}
+.scene>img{width:100%;height:100%;object-fit:cover;display:block}
+.pane{position:absolute;left:47.5%;top:0;width:38%;height:54%;overflow:hidden;pointer-events:none}
+.streak{position:absolute;top:-12%;width:1.5px;height:9%;background:linear-gradient(transparent,rgba(220,235,255,.85));animation:pour linear infinite}
+@keyframes pour{to{top:105%}}
+.puff{position:absolute;top:47%;width:7%;height:9%;border-radius:50%;background:rgba(255,255,255,.5);filter:blur(7px);opacity:0;animation:puff 4.5s ease-out infinite}
+@keyframes puff{0%{transform:translateY(0) scale(.6);opacity:0}30%{opacity:.7}100%{transform:translate(14px,-110px) scale(1.7);opacity:0}}
+.flick{position:absolute;left:20.5%;top:12.6%;width:59%;height:27%;background:var(--navy);opacity:0;animation:project 2.8s steps(7) infinite}
+@keyframes project{0%,100%{opacity:0}18%{opacity:.14}37%{opacity:.03}56%{opacity:.2}78%{opacity:.07}}
+
+.count{text-align:center}
+.psst{text-align:center;background:var(--mist);color:var(--navy);border:1.5px dashed var(--navy);border-radius:18px;padding:18px 16px}
+
+.face{width:92px;height:92px;flex:none;border-radius:50%;object-fit:cover;border:2px solid var(--gold-light)}
+.caption .hostpick{flex-direction:column;gap:6px;border-radius:20px;padding:10px 16px 8px;font:600 1.25rem/1.2 var(--serif)}
+
+.house{margin:0 -16px;padding:18px 22px 22px;background:var(--navy-deep);position:relative}
+.house::before,.house::after{content:"";position:absolute;top:0;bottom:0;width:18px;background:repeating-linear-gradient(90deg,#4f1f2c 0 4px,#7a3345 5px 7px,#4f1f2c 8px 9px)}
+.house::before{left:0}.house::after{right:0}
+.bigscreen{display:flex;width:100%;min-height:250px;align-items:center;justify-content:center;padding:14px;background:radial-gradient(ellipse at center,#fffdf4,#f6e6b4);color:var(--navy-deep);border:4px solid var(--gold);border-radius:6px;box-shadow:0 0 34px 6px rgba(236,202,122,.45)}
+.bigscreen .card{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;animation:popup .8s cubic-bezier(.2,1.3,.4,1) both}
+.card small{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase}
+.card b{font:600 1.9rem/1.08 var(--serif);text-wrap:balance}
+.card em{font:italic 500 1.15rem/1.2 var(--serif)}
+.card u{font-size:.8rem;text-underline-offset:4px;text-decoration-color:var(--gold)}
+@keyframes popup{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.reel{list-style:none;margin:-20px -16px 0;padding:14px 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 6px;background:var(--navy)}
+.reel li{display:flex;position:relative;animation:slidein .6s ease both}
+.reel li::before,.reel li::after{content:"";position:absolute;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 12px);opacity:.55}
+.reel li::before{top:-9px}.reel li::after{bottom:-9px}
+.reel button{width:100%;min-height:70px;padding:6px 4px;background:var(--blue);color:var(--navy-deep);border-radius:4px;font:600 .98rem/1.1 var(--serif);overflow-wrap:break-word}
+.reel button[aria-pressed="true"]{background:var(--gold-light);box-shadow:0 0 12px rgba(236,202,122,.8)}
+
+@media (prefers-reduced-motion:reduce){.mote,.streak,.puff,.flick{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div id="stage"><div id="frame"><div id="camera"></div><div id="over"></div></div></div>
+<main id="app"></main>
+<noscript><p>The Quiet House needs JavaScript to open its door.</p></noscript>
+
+<script src="titles.js"></script>
+<script>
+/* ========= EDIT HERE =========
+   Paste your club's web addresses between the quotes. */
+const SUBSTACK_URL = "https://substack.com/@adultingwithkey";
+const INSTAGRAM_URL = "https://www.instagram.com/dearintrovertclub";
+const FORM_URL = "https://forms.gle/B4rWZLd9G5D5gs468";
+
+/* The titles live in titles.js */
+/* ========= END OF EDITABLE LIST ========= */
+
+const SHELVES = {book:LIBRARY, film:CINEMA};
+const ALL = [];
+for (const kind in SHELVES) for (const room in SHELVES[kind])
+  for (const [title,by,feel,why] of SHELVES[kind][room]) ALL.push({kind,room,title,by,feel,why});
+
+const SLUG = {"African Stories":"african","Romance":"romance","Mystery":"mystery","Self-Growth":"growth"};
+const MOOD = {
+ "African Stories":"Woven cloth, old voices and long memory.",
+ "Romance":"Folded letters and a little flutter.",
+ "Mystery":"One lamp on. Mind the creaking floor.",
+ "Self-Growth":"A bright windowsill where things take their time."
+};
+
+const svg=(vb,body,label)=>`<svg viewBox="${vb}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${body}</svg>`;
+const N="#253453",B="#d0e1f9",W="#fff",G="#c9a24a",L="#ecca7a";
+
+const SPOTS={
+ rain:{name:"A rainy window",line:"Let it pour. You're not going anywhere."},
+ grass:{name:"Green grass",line:"Shoes off. The afternoon can wait."},
+ coffee:{name:"A cup of coffee",line:"Warm hands, slow sips, one good story."},
+ cinema:{name:"A cinema seat",line:"Lights down. The big screen is yours."}
+};
+/* Your painted spots, each with its own bit of movement */
+const glow=(x,y,w,d=0)=>`<span class="lamp" style="left:${x}%;top:${y}%;width:${w}%;animation-delay:-${d}s"></span>`;
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
+function scene(k){
+  const extra={
+    rain:()=>`<div class="pane">${many(34,i=>`<span class="streak" style="left:${i*29%100}%;animation-delay:-${(i*.23%1.4).toFixed(2)}s;animation-duration:${1+i%4*.18}s"></span>`)}</div>${glow(35,22,36)}`,
+    grass:()=>glow(28.5,67,30)+many(14,i=>`<span class="mote" style="left:${6+i*37%88}%;top:${45+i*23%45}%;animation-delay:-${(i*1.3%9).toFixed(1)}s"></span>`),
+    coffee:()=>many(5,i=>`<span class="puff" style="left:${31+i*2.6}%;animation-delay:-${i*.9}s"></span>`)+glow(77,3,34),
+    cinema:()=>`<span class="flick"></span>`+glow(4.5,17,22)+glow(95.5,17,22,1)+glow(12.5,50,24,2)
+  }[k]();
+  return `<img src="spot-${k}.jpg" alt="${SPOTS[k].name}">${extra}`;
+}
+
+/* ---- Soft sound, made in the browser. Off until asked for. ---- */
+let ctx=null, nodes=[], timer=null, soundOn=false;
+function noise(freq,type,vol){
+  const len=ctx.sampleRate*3, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+  let last=0; for(let i=0;i<len;i++){last=(last+.04*(Math.random()*2-1))/1.04; d[i]=type==="highpass"?Math.random()*2-1:last*3.5;}
+  const src=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+  src.buffer=buf; src.loop=true; f.type=type; f.frequency.value=freq; g.gain.value=vol;
+  src.connect(f).connect(g).connect(ctx.destination); src.start(); nodes.push(src);
+}
+function ping(freq,vol,dur){
+  const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime;
+  o.frequency.value=freq; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur);
+}
+function stopSound(){ nodes.forEach(n=>{try{n.stop()}catch(e){}}); nodes=[]; clearInterval(timer); }
+function playSound(k){
+  stopSound(); if(!soundOn) return;
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); ctx.resume();
+    if(k==="rain"){noise(3000,"highpass",.025);noise(700,"lowpass",.12);}
+    if(k==="grass"){noise(500,"lowpass",.09);timer=setInterval(()=>{if(Math.random()<.5){ping(2600+Math.random()*900,.025,.15);setTimeout(()=>soundOn&&ping(3100,.018,.12),190)}},1800);}
+    if(k==="coffee"){noise(320,"lowpass",.16);timer=setInterval(()=>{if(Math.random()<.35)ping(1800+Math.random()*400,.02,.4)},2200);}
+    if(k==="cinema"){noise(180,"lowpass",.14);timer=setInterval(()=>ping(900,.006,.03),125);}
+  }catch(e){}
+}
+
+/* ---- Screens ---- */
+const app=document.getElementById("app");
+let trail=[{v:"door"}], bag=[];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const btn=(label,act,arg="",cls="btn")=>`<button type="button" class="${cls}" data-act="${act}" data-arg="${esc(String(arg))}">${label}</button>`;
+const bar=()=>`<nav aria-label="House">${btn("← Back","back","","")}${btn("Lobby","lobby","","")}</nav>`;
+const place=k=>k==="book"?"The Library":"The Cinema";
+
+const top_=(back=true)=>`<nav class="topbar" aria-label="House">${back?btn("← Back","back","",""):"<span></span>"}${btn("Lobby","lobby","","")}</nav>`;
+const hot=(x,y,w,ht,label,act,arg,focus,cls="")=>`<button type="button" class="hot ${cls}" style="left:${x}%;top:${y}%;width:${w}%;height:${ht}%" data-act="${act}" data-arg="${arg}" data-focus="${focus}"><span class="sign">${label}</span></button>`;
+const cap=(title,sub,extra="")=>`<div class="caption"><h2 tabindex="-1">${title}</h2>${sub?`<p>${sub}</p>`:""}${extra}</div>`;
+const ROOMS=Object.keys(LIBRARY);
+
+/* Front desk attendants: change names and lines here */
+const HOSTS={
+  ada:{name:"Ada",hello:"Come, sit. What are we in the mood for?",ask:"And how do you want to feel after?"},
+  tunde:{name:"Tunde",hello:"No rush. Tell me when you're ready.",ask:"What feeling should it leave you with?"}
+};
+const face=k=>`<img class="face" src="face-${k}.jpg" alt="">`;
+const SCENES={
+ door:()=>({img:"door",
+   spots:`<div class="doorbox"><div class="inside"></div><div class="leaf"></div></div><button type="button" class="hot knock" data-act="enter" aria-label="Walk up and open the door"></button>`,
+   over:cap("The Quiet House.<br>Come in quietly.","Home of the Dear Introvert Club. Pick a book or film for a quiet night.",btn("Walk up to the door","enter"))}),
+ lobby:()=>({img:"corridor",
+   spots:hot(4,15,28,58,"Library","room-list","book","14% 52%")
+        +hot(68,15,28,58,"Cinema","room-list","film","86% 52%")
+        +hot(35,29,30,33,"Front Desk","desk","","50% 50%"),
+   over:cap("The Lobby","Left for books, right for films, straight on for help choosing.")}),
+ rooms:({kind})=>kind==="book"
+   ?{img:"library",
+     spots:[[14,15.4],[31.3,15.4],[48.6,15.4],[65.9,13.4]].map(([x,w],n)=>hot(x,15.8,w,47.6,ROOMS[n],"room","book|"+ROOMS[n],`${x+w/2}% 38%`,"up")).join("")
+          +hot(85,27,15,43,"Opening soon","soon","","92% 50%","up"),
+     over:top_()+cap("The Library","Each shelf is a room. Tap one.")}
+   :{img:"cinema",
+     spots:[[26.5,22.3],[50.5,22.3],[26.5,32.4],[50.5,32.4]].map(([x,y],n)=>`<button type="button" class="hot" style="left:${x}%;top:${y}%;width:23%;height:9.4%" data-act="room" data-arg="film|${ROOMS[n]}" data-focus="50% 32%"><span class="sign screenpick">${ROOMS[n]}</span></button>`).join("")
+          +hot(30,45,40,7,"Opening soon","soon","","50% 48%"),
+     over:top_()+cap("The Cinema","Tonight's programme is on the screen.")},
+ desk:({host})=>host
+   ?{img:host,spots:"",
+     over:top_()+cap("Book or film tonight?",`${HOSTS[host].name}: “${HOSTS[host].hello}”`,`<div class="row">${btn("A book","medium","book")}${btn("A film","medium","film")}</div>`)}
+   :{img:"desk",spots:"",
+     over:top_()+cap("Who would you like to look after you?","",`<div class="row">${Object.entries(HOSTS).map(([k,v])=>btn(face(k)+"<span>"+v.name+"</span>","host",k,"btn hostpick")).join("")}</div>`)}
+};
+
+/* Each library shelf, cropped for its room */
+const CROP=["8% 22%","35% 22%","63% 22%","90% 22%"];
+const banner=(kind,room)=>kind==="book"
+  ?`<div class="banner" style="background-image:url(library.jpg);background-size:420%;background-position:${CROP[ROOMS.indexOf(room)]}"></div>`
+  :`<div class="banner" style="background-image:url(cinema.jpg);background-size:130%;background-position:50% 30%"></div>`;
+
+const join_=(label,url,cls)=>url?`<a class="${cls}" target="_blank" rel="noopener" href="${esc(url)}">${label}</a>`:btn(label,"join","",cls);
+/* Free on Project Gutenberg because they are old enough to be public domain in the US */
+const GUTENBERG=["Pride and Prejudice","Persuasion","The Murder of Roger Ackroyd"];
+const out=(label,url)=>`<a class="btn" target="_blank" rel="noopener" href="${url}">${label}</a>`;
+function whereToGet(t){
+  if(t.kind!=="book"){
+    const m=encodeURIComponent(t.title);
+    return `<div class="stack shops"><h3>Where to watch</h3>
+      ${out("Netflix","https://www.netflix.com/search?q="+m)}
+      ${out("Prime Video","https://www.primevideo.com/search?phrase="+m)}
+      ${out("YouTube","https://www.youtube.com/results?search_query="+encodeURIComponent(t.title+" "+t.by+" film"))}
+      ${out("Check availability on JustWatch","https://www.justwatch.com/ng/search?q="+m)}
+      <p class="soft">What's showing differs by platform and country.</p></div>`;
+  }
+  const q=encodeURIComponent(t.title+" "+t.by);
+  return `<div class="stack shops"><h3>Where to get it</h3>
+    ${out("Rovingheights, Nigeria","https://rhbooks.com.ng/shop-2/")}
+    ${out("Other bookshops in Nigeria","https://www.google.com/search?q="+q+encodeURIComponent(" buy bookshop Nigeria"))}
+    ${out("Amazon","https://www.amazon.com/s?k="+q)}
+    ${out("Open Library: borrow or preview","https://openlibrary.org/search?q="+q)}
+    ${GUTENBERG.includes(t.title)?out("Project Gutenberg: free","https://www.gutenberg.org/ebooks/search/?query="+encodeURIComponent(t.title)):""}</div>`;
+}
+/* Books face out on wooden shelves, three to a row */
+const PER=12;
+const inRoom=(kind,room)=>ALL.map((t,i)=>({t,i})).filter(({t})=>t.kind===kind&&t.room===room);
+function pager(kind,room,page){
+  const total=inRoom(kind,room).length, pages=Math.ceil(total/PER), word=kind==="book"?"shelf":"reel";
+  return `<p class="soft count" role="status">${total} ${kind}s · ${word} ${page+1} of ${pages}</p>
+   <div class="row">${btn("← Previous","shelf",-1)}${btn("Next "+word+" →","shelf",1,"btn solid")}</div>
+   ${btn("Surprise me","surprise",kind+"|"+room)}`;
+}
+function woodShelf(room,page){
+  const books=inRoom("book",room).slice(page*PER,(page+1)*PER);
+  const gaps=(3-books.length%3)%3;
+  return `<ul class="wood">${books.map(({t,i},n)=>`<li style="animation-delay:${n*.09}s"><button type="button" class="cover c${n%6}" data-act="pick" data-arg="${i}"><b>${esc(t.title)}</b><i aria-hidden="true"></i><small>${esc(t.by)}</small></button></li>`).join("")}${'<li aria-hidden="true"></li>'.repeat(gaps)}</ul>`;
+}
+/* Cinema rooms: titles appear on the big screen, the reel sits underneath */
+const card=i=>{const t=ALL[i];return `<span class="card"><small>The Quiet House presents</small><b>${esc(t.title)}</b><span>directed by ${esc(t.by)}</span><em>I want to ${esc(t.feel)}</em><u>Tap the screen for your slip</u></span>`;};
+function screening(room,page,sel){
+  const films=inRoom("film",room).slice(page*PER,(page+1)*PER);
+  const on=films.some(f=>f.i===sel)?sel:films[0].i;
+  return `<div class="house"><button type="button" class="bigscreen" data-act="pick" data-arg="${on}">${card(on)}</button></div>
+   <ul class="reel">${films.map(({t,i},n)=>`<li style="animation-delay:${n*.06}s"><button type="button" data-act="frame" data-arg="${i}" aria-pressed="${i===on}">${esc(t.title)}</button></li>`).join("")}</ul>`;
+}
+function showOnScreen(i){
+  const sc=app.querySelector(".bigscreen"); if(!sc) return;
+  sc.dataset.arg=i; sc.innerHTML=card(i);
+  app.querySelectorAll('[data-act="frame"]').forEach(f=>f.setAttribute("aria-pressed",+f.dataset.arg===i));
+}
+/* The screen changes by itself until someone touches the room */
+let showTimer=null;
+const stopShow=()=>{clearInterval(showTimer);showTimer=null;};
+function startShow(){
+  stopShow(); if(calm()||!app.querySelector(".bigscreen")) return;
+  showTimer=setInterval(()=>{
+    const f=[...app.querySelectorAll('[data-act="frame"]')]; if(!f.length) return stopShow();
+    const n=f.findIndex(x=>x.getAttribute("aria-pressed")==="true");
+    showOnScreen(+f[(n+1)%f.length].dataset.arg);
+  },4500);
+}
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>stopShow()));
+const VIEWS={
+ room:({kind,room,page=0,sel})=>`<section class="screen r-${SLUG[room]}">${bar()}
+   ${kind==="book"?banner(kind,room):""}
+   <h2 tabindex="-1">${room}</h2><p class="soft">${MOOD[room]||""}</p>
+   ${kind==="book"?woodShelf(room,page):screening(room,page,sel)}
+   ${pager(kind,room,page)}</section>`,
+ feel:({kind,order,at,host})=>`<section class="screen center">${bar()}
+   ${host?face(host):""}
+   <h2 tabindex="-1">${host?HOSTS[host].ask:"What feeling do you want to be left with?"}</h2><p class="soft">I want to…</p>
+   <div class="chips">${order.slice(at,at+4).map(i=>btn(esc(ALL[i].feel),"pick",i)).join("")}</div>
+   ${btn("Show other feelings","more")}</section>`,
+ slip:({i})=>{const t=ALL[i];return `<section class="screen center">${bar()}
+   <article class="slip"><p class="club">Dear Introvert Club · Tonight's ${t.kind}</p>
+     <h2 tabindex="-1">${esc(t.title)}</h2><p>${t.kind==="book"?"Written":"Directed"} by ${esc(t.by)}</p>
+     <p class="feel">I want to ${esc(t.feel)}</p><p>${esc(t.why)}</p></article>
+   <div class="stack">${btn("Choose your spot","spot","","btn solid")}
+     <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(t.title+" "+t.by+" "+(t.kind==="book"?"book":"film"))}">Find it</a>
+     ${btn("Show me another","another",i)}
+     <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent((t.kind==="book"?"books":"films")+" like "+t.title+" "+t.by)}">More like this, beyond the house</a>
+     ${btn("Join the Dear Introvert Club","end","","btn")}</div>
+   ${whereToGet(t)}
+   <aside class="stack psst">
+     <h3>Psst. Can't find it?</h3>
+     <p>Slide into our DMs. Quietly, of course. We might have a few other recommendations up our sleeve.</p>
+     <p>All the more reason to join the club, if you ask us.</p>
+     <a class="btn solid" target="_blank" rel="noopener" href="https://ig.me/m/dearintrovertclub">DM us on Instagram</a>
+     ${btn("Fine, I'll join","end")}
+   </aside>
+   <p class="soft">From ${place(t.kind)}, ${t.room} room</p></section>`},
+ spot:({i,k})=>`<section class="screen center">${bar()}
+   <h2 tabindex="-1">Your spot</h2><p class="soft">Where will you ${ALL[i].kind==="book"?"read":"watch"} <em>${esc(ALL[i].title)}</em>?</p>
+   <div class="spots">${Object.entries(SPOTS).map(([key,s])=>`<button type="button" class="btn" data-act="scene" data-arg="${key}" aria-pressed="${key===k}">${s.name}</button>`).join("")}</div>
+   ${k?`<div class="scene">${scene(k)}</div><p>${SPOTS[k].line}</p>
+     <button type="button" class="btn" data-act="sound" aria-pressed="${soundOn}">Soft sound: ${soundOn?"on":"off"}</button>
+     ${btn("I'm settled","end","","btn solid")}`:`<p class="soft">Pick one and settle in.</p>`}</section>`,
+ end:()=>`<section class="screen center">${bar()}
+   <h2 tabindex="-1">Stay as long as you like.</h2><p class="soft">There's a seat for you here, and nobody will make you speak first.</p>
+   <div class="stack">${join_("Join on Substack",SUBSTACK_URL,"btn solid")}${join_("Follow on Instagram",INSTAGRAM_URL,"btn")}</div>
+   <p id="joinNote" role="status" class="soft"></p>
+   <div class="stack suggest">
+     <h3>Add to our shelves</h3>
+     <p class="soft">Which book or film should live here?</p>
+     ${out("Recommend a book or film",FORM_URL)}
+   </div>
+   ${btn("Back to the lobby","lobby")}</section>`
+};
+
+const stage=document.getElementById("stage"), camera=document.getElementById("camera"), over=document.getElementById("over");
+const calm=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let busy=false;
+["door","corridor","library","cinema","desk","ada","tunde"].forEach(n=>{new Image().src=`${n}.jpg`});
+
+const LAMPS={door:[[49.6,9.4,34],[50,69.5,44]],corridor:[[49.7,8.5,30],[50,22,18],[42,45,20]],
+ library:[[21.7,17.8,18],[39.2,17.8,18],[56.6,17.8,18],[72.8,17.8,18],[13,48,28]],
+ ada:[[13,29,48]],tunde:[[13,29,48]],
+ cinema:[[50,32,80],[15.5,24.5,22],[85,25,22],[4.5,46,24]],desk:[[13,29,48]]};
+const life=img=>LAMPS[img].map(([x,y,w],n)=>`<span class="lamp" style="left:${x}%;top:${y}%;width:${w}%;animation-delay:-${n*.9}s"></span>`).join("")
+ +Array.from({length:18},(_,n)=>`<span class="mote" style="left:${8+n*47%84}%;top:${25+n*31%60}%;animation-delay:-${(n*1.7%9).toFixed(1)}s"></span>`).join("");
+function render(focus,arrive){
+  const s=trail[trail.length-1], scene_=SCENES[s.v];
+  stopShow();
+  camera.getAnimations().forEach(a=>a.cancel());
+  if(scene_){
+    const c=scene_(s);
+    camera.innerHTML=`<img src="${c.img}.jpg" alt="">${life(c.img)}${c.spots}`;
+    over.innerHTML=c.over+`<div id="toast" role="status"></div>`;
+    stage.classList.remove("dim"); app.innerHTML=""; app.hidden=true;
+  } else {
+    const img=s.v==="feel"?(s.host||"desk"):s.v==="end"?"corridor":(s.kind||ALL[s.i].kind)==="book"?"library":"cinema";
+    camera.innerHTML=`<img src="${img}.jpg" alt="">`; over.innerHTML="";
+    stage.classList.add("dim"); app.hidden=false; app.innerHTML=VIEWS[s.v](s);
+  }
+  if(arrive&&!calm()&&scene_) camera.animate([{transform:"scale(1.16)",opacity:0},{transform:"scale(1.09) translateY(5px)",opacity:1,offset:.35},{transform:"scale(1.04) translateY(-2px)",offset:.7},{transform:"scale(1)",opacity:1}],{duration:1500,easing:"ease-out"});
+  window.scrollTo(0,0);
+  if(s.v==="room") startShow();
+  if(focus){const t=(scene_?over:app).querySelector("h2"); if(t) t.focus({preventScroll:true});}
+}
+function go(state){ stopSound(); trail.push(state); render(true,true); }
+
+/* A few footsteps towards the thing you tapped */
+function walk(focus,to,done){
+  if(calm()) return done();
+  busy=true; camera.style.transformOrigin=focus;
+  const a=camera.animate([
+    {transform:"scale(1) translateY(0)",opacity:1},
+    {transform:`scale(${1+(to-1)*.25}) translateY(7px)`,offset:.25},
+    {transform:`scale(${1+(to-1)*.5}) translateY(-2px)`,offset:.5},
+    {transform:`scale(${1+(to-1)*.75}) translateY(6px)`,opacity:1,offset:.75},
+    {transform:`scale(${to}) translateY(0)`,opacity:0}
+  ],{duration:1700,easing:"ease-in-out",fill:"forwards"});
+  a.onfinish=()=>{busy=false; camera.style.transformOrigin="50% 50%"; done();};
+}
+
+/* Walk up, door swings, step through */
+function enter(){
+  const box=camera.querySelector(".doorbox");
+  if(calm()) return go({v:"lobby"});
+  busy=true; over.style.visibility="hidden"; camera.style.transformOrigin="50% 48%";
+  camera.animate([
+    {transform:"scale(1)"},{transform:"scale(1.12) translateY(8px)",offset:.25},{transform:"scale(1.24) translateY(-2px)",offset:.5},
+    {transform:"scale(1.37) translateY(7px)",offset:.75},{transform:"scale(1.5)"}
+  ],{duration:1900,easing:"ease-in-out",fill:"forwards"}).onfinish=()=>{
+    box.classList.add("open");
+    setTimeout(()=>{
+      camera.animate([{transform:"scale(1.5)",opacity:1},{opacity:1,offset:.6},{transform:"scale(3.1)",opacity:0}],{duration:1500,easing:"ease-in",fill:"forwards"}).onfinish=()=>{
+        busy=false; over.style.visibility=""; camera.style.transformOrigin="50% 50%"; go({v:"lobby"});
+      };
+    },1100);
+  };
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]"); if(!el||busy) return;
+  const {act,arg,focus}=el.dataset, s=trail[trail.length-1];
+  if(act==="soon"){const t=document.getElementById("toast"); t.innerHTML="<span>That room is opening soon.</span>"; setTimeout(()=>t.innerHTML="",2600); return;}
+  if(focus){ walk(focus,act==="desk"?2.2:2.6,()=>act_(act,arg,el,s)); return; }
+  act_(act,arg,el,s);
+});
+function act_(act,arg,el,s){
+  if(act==="enter") enter();
+  else if(act==="back"){ stopSound(); if(trail.length>1) trail.pop(); if(trail[trail.length-1].v==="door") trail=[{v:"lobby"}]; render(true); if(trail[trail.length-1].k) playSound(trail[trail.length-1].k); }
+  else if(act==="lobby"){ stopSound(); trail=[{v:"lobby"}]; render(true); }
+  else if(act==="room-list") go({v:"rooms",kind:arg});
+  else if(act==="room"){const [kind,room]=arg.split("|"); go({v:"room",kind,room});}
+  else if(act==="desk") go({v:"desk"});
+  else if(act==="shelf"){
+    const pages=Math.ceil(inRoom(s.kind,s.room).length/PER);
+    s.page=((s.page||0)+ +arg+pages)%pages; render(false);
+    app.querySelector(`[data-act="shelf"][data-arg="${arg}"]`).focus({preventScroll:true});
+    app.querySelector(".wood,.house").scrollIntoView({block:"start"});
+  }
+  else if(act==="frame"){ stopShow(); s.sel=+arg; showOnScreen(+arg); app.querySelector(".house").scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"}); }
+  else if(act==="surprise"){ const [kind,room]=arg.split("|"), l=inRoom(kind,room); bag=[]; go({v:"slip",i:l[Math.random()*l.length|0].i}); }
+  else if(act==="host") go({v:"desk",host:arg});
+  else if(act==="medium") go({v:"feel",host:s.host,kind:arg,at:0,order:shuffle(ALL.map((t,i)=>t.kind===arg?i:-1).filter(i=>i>=0)).filter((i,n,a)=>a.findIndex(j=>ALL[j].feel.toLowerCase()===ALL[i].feel.toLowerCase())===n)});
+  else if(act==="more"){ s.at=s.at+4>=s.order.length?0:s.at+4; render(false); app.querySelector('[data-act="more"]').focus({preventScroll:true}); }
+  else if(act==="pick"){ bag=[]; go({v:"slip",i:+arg}); }
+  else if(act==="another"){
+    /* walk through the rest of the same room before repeating */
+    const t=ALL[+arg];
+    bag=bag.filter(i=>i!==+arg&&ALL[i].kind===t.kind&&ALL[i].room===t.room);
+    if(!bag.length) bag=shuffle(ALL.map((x,i)=>x.kind===t.kind&&x.room===t.room&&i!==+arg?i:-1).filter(i=>i>=0));
+    if(bag.length){ s.i=bag.shift(); render(true); }
+  }
+  else if(act==="spot") go({v:"spot",i:s.i,k:""});
+  else if(act==="scene"){ s.k=arg; render(false); playSound(arg); app.querySelector(`[data-arg="${arg}"]`).focus({preventScroll:true}); app.querySelector(".scene").scrollIntoView({behavior:calm()?"auto":"smooth",block:"center"}); }
+  else if(act==="sound"){ soundOn=!soundOn; el.setAttribute("aria-pressed",soundOn); el.textContent="Soft sound: "+(soundOn?"on":"off"); playSound(s.k); }
+  else if(act==="end") go({v:"end"});
+  else if(act==="join") document.getElementById("joinNote").textContent="That link is coming soon.";
+}
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!e.target.matches("input,textarea")){const b=document.querySelector('[data-act="back"]'); if(b) b.click();} });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) stopSound(); else{const s=trail[trail.length-1]; if(s.v==="spot"&&s.k) playSound(s.k);} });
+render(false);
+</script>
+</body>
+</html>
